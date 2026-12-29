@@ -57,7 +57,7 @@ const hoodie=mat('#171923',.18,.48), trim=mat('#53647e',.55,.35), shell=mat('#cb
 function sphere(parent,r,pos,material,scale=[1,1,1]){const m=new THREE.Mesh(new THREE.SphereGeometry(r,32,24),material);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;parent.add(m);return m}
 function cyl(parent,rt,rb,h,pos,material){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,32),material);m.position.set(...pos);m.castShadow=true;parent.add(m);return m}
 const torso=new THREE.Group();group.add(torso);
-sphere(torso,.68,[0,1.08,0],hoodie,[.9,1.12,.62]);
+sphere(torso,.68,[0,1.08,0],hoodie,[.98,1.12,.66]);
 sphere(torso,.57,[0,2.13,0],hoodie,[1,1.02,.83]);
 sphere(torso,.47,[0,2.12,.53],dark,[1,.79,.34]);
 const eyeL=sphere(torso,.105,[-.22,2.17,.82],eyeMat,[1.15,.62,.48]), eyeR=sphere(torso,.105,[.22,2.17,.82],eyeMat,[1.15,.62,.48]);
@@ -74,12 +74,33 @@ const browL=sphere(torso,.13,[-.22,2.34,.79],browMat,[1.5,.18,.22]);
 const browR=sphere(torso,.13,[.22,2.34,.79],browMat,[1.5,.18,.22]);
 const pocket=sphere(torso,.28,[0,.88,.53],trim,[1.45,.52,.22]);
 const pocketLine=cyl(torso,.018,.018,.25,[0,.93,.73],shell);
+// Articulated limbs: shoulder -> elbow -> wrist, hip -> knee -> ankle.
 const arms=[];
-for(const side of [-1,1]){const pivot=new THREE.Group();pivot.position.set(side*.61,1.55,0);torso.add(pivot);const arm=cyl(pivot,.16,.13,.78,[0,-.35,0],hoodie);arm.rotation.z=side*-.12;sphere(pivot,.17,[0,-.77,.02],shell);arms.push(pivot);}
+for(const side of [-1,1]){
+ const shoulder=new THREE.Group();shoulder.position.set(side*.49,1.56,0);torso.add(shoulder);
+ sphere(shoulder,.205,[0,-.015,0],hoodie,[1,.95,1]);
+ const upper=cyl(shoulder,.175,.15,.39,[side*-.025,-.205,0],hoodie);upper.rotation.z=side*-.08;
+ const elbow=new THREE.Group();elbow.position.set(side*-.05,-.405,0);shoulder.add(elbow);
+ sphere(elbow,.155,[0,0,.015],trim);
+ const forearm=cyl(elbow,.15,.125,.39,[side*-.025,-.205,.015],hoodie);forearm.rotation.z=side*-.06;
+ const wrist=new THREE.Group();wrist.position.set(side*-.045,-.405,.025);elbow.add(wrist);
+ sphere(wrist,.17,[0,-.015,.025],shell,[1,1,1.05]);
+ arms.push({shoulder,elbow,wrist});
+}
 const legs=[];
-for(const side of [-1,1]){const pivot=new THREE.Group();pivot.position.set(side*.29,.48,0);torso.add(pivot);cyl(pivot,.16,.14,.53,[0,-.18,0],shell);sphere(pivot,.25,[0,-.48,.13],shell,[1,.55,1.35]);legs.push(pivot);}
+for(const side of [-1,1]){
+ const hip=new THREE.Group();hip.position.set(side*.245,.59,.015);torso.add(hip);
+ sphere(hip,.175,[0,-.025,0],hoodie,[1,1.1,1]);
+ cyl(hip,.16,.145,.34,[0,-.18,0],hoodie);
+ const knee=new THREE.Group();knee.position.set(0,-.36,0);hip.add(knee);
+ sphere(knee,.16,[0,0,.015],trim,[1,1,1]);
+ cyl(knee,.145,.13,.34,[0,-.18,0],shell);
+ const ankle=new THREE.Group();ankle.position.set(0,-.36,.015);knee.add(ankle);
+ sphere(ankle,.235,[0,-.09,.14],shell,[1,.58,1.35]);
+ legs.push({hip,knee,ankle});
+}
 const earParts=[];
-for(const side of [-1,1]){const e=cyl(torso,.19,.19,.18,[side*.96,2.13,0],trim);e.rotation.z=Math.PI/2;earParts.push(e);sphere(torso,.11,[side*1.04,2.13,.02],eyeMat);}
+for(const side of [-1,1]){const e=cyl(torso,.20,.20,.22,[side*.69,2.13,.02],trim);e.rotation.z=Math.PI/2;earParts.push(e);sphere(torso,.105,[side*.79,2.13,.03],eyeMat);}
 const cap=new THREE.Group();torso.add(cap);sphere(cap,.55,[0,2.68,0],hoodie,[1,.28,.8]);const brim=cyl(cap,.3,.3,.06,[0,2.65,.46],trim);brim.rotation.x=Math.PI/2;cap.visible=false;
 const glasses=new THREE.Group();torso.add(glasses);for(const side of [-1,1]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.17,.035,10,32),trim);ring.position.set(side*.22,2.17,.84);glasses.add(ring)}const bridge=cyl(glasses,.025,.025,.42,[0,2.17,.84],trim);bridge.rotation.z=Math.PI/2;
 let mood='idle',drag=false,lastX=0,lastY=0,walkPhase=0,offsetX=0,offsetY=0,autoDir=1,lastTalk=0;
@@ -100,11 +121,23 @@ function animate(t){requestAnimationFrame(animate);const time=t*.001;if(!drag&&m
 const walking=mood==='walk'||(!drag&&mood!=='sleep');walkPhase+=walking?.075:0;
 torso.position.y=(mood==='sleep'?.0:Math.sin(time*2.2)*.045)+(walking?Math.abs(Math.sin(walkPhase))*.09:0);
 torso.rotation.y=Math.sin(time*.7)*.12;torso.rotation.z=mood==='sleep'?.18:Math.sin(time*1.2)*.035;
-arms[0].rotation.z=Math.sin(walkPhase)*.45;arms[1].rotation.z=-Math.sin(walkPhase)*.45;
-if(mood==='happy'){arms[1].rotation.z=-.85+Math.sin(time*5)*.12;arms[1].rotation.x=-.22;}
-else if(mood==='curious'){browL.position.y=2.39;browR.position.y=2.29;}
-else{browL.position.y=2.34;browR.position.y=2.34;}
-legs[0].rotation.x=walking?Math.sin(walkPhase)*.48:0;legs[1].rotation.x=walking?-Math.sin(walkPhase)*.48:0;
+arms[0].shoulder.rotation.z=walking?Math.sin(walkPhase)*.38:.04;
+arms[1].shoulder.rotation.z=walking?-Math.sin(walkPhase)*.38:-.04;
+arms[0].elbow.rotation.x=walking?.18:0;
+arms[1].elbow.rotation.x=walking?-.12:0;
+arms[0].elbow.rotation.z=.08;arms[1].elbow.rotation.z=-.08;
+if(mood==='happy'){
+ arms[1].shoulder.rotation.z=-1.05+Math.sin(time*5)*.12;
+ arms[1].shoulder.rotation.x=-.18;
+ arms[1].elbow.rotation.z=-.38+Math.sin(time*5)*.08;
+}else if(mood==='curious'){
+ arms[1].shoulder.rotation.z=-.48;arms[1].elbow.rotation.z=-.5;
+ browL.position.y=2.39;browR.position.y=2.29;
+}else{browL.position.y=2.34;browR.position.y=2.34;}
+legs[0].hip.rotation.x=walking?Math.sin(walkPhase)*.48:0;
+legs[1].hip.rotation.x=walking?-Math.sin(walkPhase)*.48:0;
+legs[0].knee.rotation.x=walking?Math.max(0,Math.sin(walkPhase))*-.62:0;
+legs[1].knee.rotation.x=walking?Math.max(0,-Math.sin(walkPhase))*-.62:0;
 const blink=(Math.sin(time*1.8)>0.985)?.12:1;eyeL.scale.y=.062*blink;eyeR.scale.y=.062*blink;
 if(time-lastTalk>11&&!drag&&mood!=='sleep'){lastTalk=time;if(Math.random()<.48)bubble.textContent=['Осматриваю территорию 👀','Я тут, рядом 💙','Какой уютный экран!'][Math.floor(Math.random()*3)];}
 renderer.render(scene,camera)}
