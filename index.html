@@ -26,9 +26,9 @@ header{display:flex;justify-content:space-between;align-items:center}h1{font-siz
 </head>
 <body>
 <div class="app">
-<header><div><h1>My Companion</h1><div class="sub">3D-компаньон · версия 2.0</div></div><div class="pill">● 3D MODE</div></header>
-<main class="stage"><canvas id="view"></canvas><div class="bubble" id="bubble">Привет, родной! 💙</div><div class="error" id="error">Не удалось загрузить 3D-графику. Проверь подключение к интернету и обнови страницу.</div></main>
-<div class="status" id="status">Коснись робота или перетащи его пальцем</div>
+<header><div><h1>My Companion</h1><div class="sub">Гибридный компаньон · версия 2.1</div></div><div class="pill">● 3D MODE</div></header>
+<main class="stage"><canvas id="view"></canvas><div class="bubble" id="bubble">Привет, родной! Я рядом 💙</div><div class="error" id="error">Не удалось загрузить 3D-графику. Проверь подключение к интернету и обнови страницу.</div></main>
+<div class="status" id="status">Я дружелюбный цифровой компаньон · коснись меня или перетащи пальцем</div>
 <section class="controls">
 <div class="actions">
 <button class="btn primary" data-mood="happy">😊 Радость</button><button class="btn" data-mood="sleep">💤 Сон</button><button class="btn" data-mood="curious">❔ Интерес</button><button class="btn" data-mood="walk">🚶 Прогулка</button>
@@ -63,13 +63,24 @@ sphere(torso,.47,[0,2.12,.53],dark,[1,.79,.34]);
 const eyeL=sphere(torso,.105,[-.22,2.17,.82],eyeMat,[1.15,.62,.48]), eyeR=sphere(torso,.105,[.22,2.17,.82],eyeMat,[1.15,.62,.48]);
 const mouth=sphere(torso,.075,[0,1.91,.84],eyeMat,[1.7,.18,.2]);
 const logo=sphere(torso,.12,[0,1.17,.59],trim,[.85,.85,.25]);
+const neck=cyl(torso,.22,.24,.28,[0,1.62,0],shell);
+const hoodRim=new THREE.Mesh(new THREE.TorusGeometry(.57,.075,14,48),trim);
+hoodRim.position.set(0,2.12,.34);hoodRim.scale.set(1,.82,.62);torso.add(hoodRim);
+const cheekMat=mat('#26364b',.15,.62);
+sphere(torso,.13,[-.39,1.98,.77],cheekMat,[1,.7,.5]);
+sphere(torso,.13,[.39,1.98,.77],cheekMat,[1,.7,.5]);
+const browMat=mat('#93efff',.25,.4);
+const browL=sphere(torso,.13,[-.22,2.34,.79],browMat,[1.5,.18,.22]);
+const browR=sphere(torso,.13,[.22,2.34,.79],browMat,[1.5,.18,.22]);
+const pocket=sphere(torso,.28,[0,.88,.53],trim,[1.45,.52,.22]);
+const pocketLine=cyl(torso,.018,.018,.25,[0,.93,.73],shell);
 const arms=[];
 for(const side of [-1,1]){const pivot=new THREE.Group();pivot.position.set(side*.61,1.55,0);torso.add(pivot);const arm=cyl(pivot,.16,.13,.78,[0,-.35,0],hoodie);arm.rotation.z=side*-.12;sphere(pivot,.17,[0,-.77,.02],shell);arms.push(pivot);}
 const legs=[];
 for(const side of [-1,1]){const pivot=new THREE.Group();pivot.position.set(side*.29,.48,0);torso.add(pivot);cyl(pivot,.16,.14,.53,[0,-.18,0],shell);sphere(pivot,.25,[0,-.48,.13],shell,[1,.55,1.35]);legs.push(pivot);}
 const earParts=[];
 for(const side of [-1,1]){const e=cyl(torso,.19,.19,.18,[side*.96,2.13,0],trim);e.rotation.z=Math.PI/2;earParts.push(e);sphere(torso,.11,[side*1.04,2.13,.02],eyeMat);}
-const cap=new THREE.Group();torso.add(cap);sphere(cap,.55,[0,2.82,0],hoodie,[1,.28,.8]);const brim=cyl(cap,.3,.3,.06,[0,2.79,.46],trim);brim.rotation.x=Math.PI/2;
+const cap=new THREE.Group();torso.add(cap);sphere(cap,.55,[0,2.68,0],hoodie,[1,.28,.8]);const brim=cyl(cap,.3,.3,.06,[0,2.65,.46],trim);brim.rotation.x=Math.PI/2;cap.visible=false;
 const glasses=new THREE.Group();torso.add(glasses);for(const side of [-1,1]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.17,.035,10,32),trim);ring.position.set(side*.22,2.17,.84);glasses.add(ring)}const bridge=cyl(glasses,.025,.025,.42,[0,2.17,.84],trim);bridge.rotation.z=Math.PI/2;
 let mood='idle',drag=false,lastX=0,lastY=0,walkPhase=0,offsetX=0,offsetY=0,autoDir=1,lastTalk=0;
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();
@@ -90,6 +101,9 @@ const walking=mood==='walk'||(!drag&&mood!=='sleep');walkPhase+=walking?.075:0;
 torso.position.y=(mood==='sleep'?.0:Math.sin(time*2.2)*.045)+(walking?Math.abs(Math.sin(walkPhase))*.09:0);
 torso.rotation.y=Math.sin(time*.7)*.12;torso.rotation.z=mood==='sleep'?.18:Math.sin(time*1.2)*.035;
 arms[0].rotation.z=Math.sin(walkPhase)*.45;arms[1].rotation.z=-Math.sin(walkPhase)*.45;
+if(mood==='happy'){arms[1].rotation.z=-.85+Math.sin(time*5)*.12;arms[1].rotation.x=-.22;}
+else if(mood==='curious'){browL.position.y=2.39;browR.position.y=2.29;}
+else{browL.position.y=2.34;browR.position.y=2.34;}
 legs[0].rotation.x=walking?Math.sin(walkPhase)*.48:0;legs[1].rotation.x=walking?-Math.sin(walkPhase)*.48:0;
 const blink=(Math.sin(time*1.8)>0.985)?.12:1;eyeL.scale.y=.062*blink;eyeR.scale.y=.062*blink;
 if(time-lastTalk>11&&!drag&&mood!=='sleep'){lastTalk=time;if(Math.random()<.48)bubble.textContent=['Осматриваю территорию 👀','Я тут, рядом 💙','Какой уютный экран!'][Math.floor(Math.random()*3)];}
