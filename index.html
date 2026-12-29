@@ -26,19 +26,19 @@ header{display:flex;justify-content:space-between;align-items:center}h1{font-siz
 </head>
 <body>
 <div class="app">
-<header><div><h1>My Companion</h1><div class="sub">Гибридный компаньон · версия 2.4</div></div><div class="pill">● 3D MODE</div></header>
+<header><div><h1>My Companion</h1><div class="sub">Гибридный компаньон · версия 2.5</div></div><div class="pill">● 3D MODE</div></header>
 <main class="stage"><canvas id="view"></canvas><div class="bubble" id="bubble">Привет, родной! Я рядом 💙</div><div class="error" id="error">Не удалось загрузить 3D-графику. Проверь подключение к интернету и обнови страницу.</div></main>
 <div class="status" id="status">Я дружелюбный цифровой компаньон · коснись меня или перетащи пальцем</div>
 <section class="controls">
 <div class="actions">
-<button class="btn primary" data-mood="happy">😊 Радость</button><button class="btn" data-mood="sleep">💤 Сон</button><button class="btn" data-mood="curious">❔ Интерес</button><button class="btn" data-mood="walk">🚶 Прогулка</button>
+<button class="btn primary" data-mood="happy">😊 Радость</button><button class="btn" data-mood="sleep">💤 Сон</button><button class="btn" data-mood="curious">❔ Интерес</button><button class="btn" data-mood="walk">🚶 Прогулка</button><button class="btn" data-mood="crouch">⬇️ Присесть</button><button class="btn" data-mood="sit">🪑 Сесть</button><button class="btn" data-mood="wave">👋 Помахать</button>
 </div>
 <div class="custom">
 <div class="field"><label for="hoodColor">Цвет худи</label><select id="hoodColor"><option value="#171923">Чёрный</option><option value="#e7eaf0">Белый</option><option value="#7d2637">Бордовый</option><option value="#173d68">Синий</option><option value="#35543f">Зелёный</option></select></div>
 <div class="field"><label for="eyeColor">Цвет глаз</label><select id="eyeColor"><option value="#62eaff">Голубой</option><option value="#a78bfa">Фиолетовый</option><option value="#7dffb0">Зелёный</option><option value="#ffcf70">Золотой</option><option value="#ff7b9b">Розовый</option></select></div>
 <div class="field"><label for="accessory">Аксессуар</label><select id="accessory"><option value="headphones">Наушники</option><option value="cap">Кепка</option><option value="glasses">Очки</option><option value="none">Без аксессуара</option></select></div>
 <div class="field"><label for="message">Фраза</label><select id="message"><option>Привет, родной! 💙</option><option>Чем займёмся сегодня?</option><option>Я рядом, не скучай!</option><option>Пора придумать что-нибудь!</option></select></div>
-</div><div class="hint">Перетаскивай персонажа пальцем · внешний вид сохраняется на устройстве</div>
+</div><div class="hint">Перетаскивай меня пальцем · кнопки управляют позами и движением · внешний вид сохраняется на устройстве</div>
 </section>
 </div>
 <script type="module">
@@ -130,7 +130,7 @@ const cap=new THREE.Group();torso.add(cap);sphere(cap,.55,[0,2.68,0],hoodie,[1,.
 
 let mood='idle',drag=false,lastX=0,lastY=0,walkPhase=0,offsetX=0,offsetY=0,autoDir=1,lastTalk=0;
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();
-function setMood(m){mood=m;const words={happy:'Ура! Мне весело! ✨',sleep:'Пять минуточек… 💤',curious:'О, что это у нас? 👀',walk:'Пойдём прогуляемся!'};bubble.textContent=words[m]||'Я здесь!';status.textContent=words[m]||'Я здесь!';}
+function setMood(m){mood=m;const words={happy:'Ура! Мне весело! ✨',sleep:'Пять минуточек… 💤',curious:'О, что это у нас? 👀',walk:'Пойдём прогуляемся! 🚶',crouch:'Сейчас присяду и осмотрюсь 👀',sit:'Устроился поудобнее 🪑',wave:'Привет! Лови мой приветственный жест! 👋'};bubble.textContent=words[m]||'Я здесь!';status.textContent=words[m]||'Я здесь!';}
 document.querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>setMood(b.dataset.mood));
 document.querySelector('#hoodColor').onchange=e=>{hoodie.color.set(e.target.value);save()};
 document.querySelector('#eyeColor').onchange=e=>{eyeMat.color.set(e.target.value);eyeMat.emissive.set(e.target.value);save()};
@@ -140,45 +140,83 @@ function save(){try{localStorage.setItem('companion-3d',JSON.stringify({hood:doc
 try{const s=JSON.parse(localStorage.getItem('companion-3d')||'null');if(s){document.querySelector('#hoodColor').value=s.hood;hoodie.color.set(s.hood);document.querySelector('#eyeColor').value=s.eye;eyeMat.color.set(s.eye);eyeMat.emissive.set(s.eye);document.querySelector('#accessory').value=s.accessory;earParts.forEach(o=>o.visible=s.accessory==='headphones');cap.visible=s.accessory==='cap';glasses.visible=s.accessory==='glasses';document.querySelector('#message').value=s.message;bubble.textContent=s.message}}catch{}
 canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{if(!drag)return;offsetX+=(e.clientX-lastX)/130;offsetY+=(e.clientY-lastY)/150;lastX=e.clientX;lastY=e.clientY;group.position.x=THREE.MathUtils.clamp(offsetX,-1.7,1.7);group.position.y=THREE.MathUtils.clamp(-offsetY,-.45,.65)});
-canvas.addEventListener('pointerup',()=>{drag=false;setMood('happy')});
+canvas.addEventListener('pointerup',()=>{drag=false;if(mood==='idle')setMood('happy')});
 canvas.addEventListener('click',()=>{bubble.textContent='Хи-хи! Щекотно! 😄';status.textContent='Ты меня погладил!'});
-function animate(t){requestAnimationFrame(animate);const time=t*.001;if(!drag&&mood!=='sleep'){group.position.x+=autoDir*.0008;if(group.position.x>.65||group.position.x<-.65)autoDir*=-1;}
-const walking=mood==='walk'||(!drag&&mood!=='sleep');walkPhase+=walking?.075:0;
-torso.position.y=(mood==='sleep'?.0:Math.sin(time*2.2)*.018)+(walking?Math.abs(Math.sin(walkPhase))*.025:0);
-torso.position.x=walking?Math.sin(walkPhase*2)*.035:Math.sin(time*.8)*.012;
-torso.rotation.y=Math.sin(time*.7)*.12;torso.rotation.z=mood==='sleep'?.18:Math.sin(time*1.2)*.018;
-head.rotation.y=Math.sin(time*1.1)*.16+(mood==='curious'?.22:0);
-head.rotation.x=mood==='curious'?.10:Math.sin(time*.9)*.025;
-head.rotation.z=Math.sin(time*.8)*.025;
-for(const arm of arms){
- const swing=walking?Math.sin(walkPhase)*(arm.side===-1?.24:-.24):0;
- arm.shoulder.rotation.z=arm.side*(.10+swing);
- arm.shoulder.rotation.x=walking?Math.sin(walkPhase+arm.side)*.08:0;
- arm.elbow.rotation.z=arm.side*(walking?.20:.12);
- arm.elbow.rotation.x=walking?-.10:0;
- arm.wrist.rotation.z=Math.sin(time*1.7+arm.side)*.05;
- for(const f of arm.fingers){f.finger.rotation.z=arm.side*.06;f.tip.rotation.z=.08;}
- arm.thumb.rotation.z=arm.side*.18;
+function animate(t){
+ requestAnimationFrame(animate);
+ const time=t*.001;
+ const walking=mood==='walk';
+ const crouching=mood==='crouch';
+ const sitting=mood==='sit';
+ const resting=mood==='sleep';
+ const activePose=crouching||sitting||resting;
+
+ // Autonomous strolling: walk across a bounded part of the stage, turn around at the edges.
+ if(walking&&!drag){
+  group.position.x+=autoDir*.006;
+  if(group.position.x>1.05){group.position.x=1.05;autoDir=-1;}
+  if(group.position.x< -1.05){group.position.x=-1.05;autoDir=1;}
+  group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,autoDir>0?.48:-.48,.045);
+ }else{
+  group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,0,.06);
+  if(!drag&&mood==='idle')group.position.x+=Math.sin(time*.42)*.00035;
+ }
+ walkPhase+=walking?.105:0;
+
+ // Torso height and lean for distinct crouch / sit / sleep poses.
+ const targetY=sitting?-.28:crouching?-.19:resting?-.04:0;
+ torso.position.y=THREE.MathUtils.lerp(torso.position.y,targetY+(walking?Math.abs(Math.sin(walkPhase))*.025:0),.12);
+ torso.position.x=walking?Math.sin(walkPhase*2)*.035:Math.sin(time*.8)*.008;
+ torso.rotation.y=Math.sin(time*.7)*.10;
+ torso.rotation.z=sitting?-.10:crouching?.10:resting?.18:Math.sin(time*1.2)*.015;
+ head.rotation.y=Math.sin(time*1.1)*.14+(mood==='curious'?.22:0);
+ head.rotation.x=mood==='curious'?.10:sitting?-.08:Math.sin(time*.9)*.02;
+ head.rotation.z=Math.sin(time*.8)*.022;
+
+ for(const arm of arms){
+  const swing=walking?Math.sin(walkPhase)*(arm.side===-1?.24:-.24):0;
+  arm.shoulder.rotation.z=arm.side*(.08+swing);
+  arm.shoulder.rotation.x=walking?Math.sin(walkPhase+arm.side)*.08:0;
+  arm.elbow.rotation.z=arm.side*(walking?.20:.10);
+  arm.elbow.rotation.x=walking?-.10:0;
+  arm.wrist.rotation.z=Math.sin(time*1.7+arm.side)*.05;
+  for(const f of arm.fingers){f.finger.rotation.z=arm.side*.06;f.tip.rotation.z=.08;}
+  arm.thumb.rotation.z=arm.side*.18;
+ }
+
+ // Pose-specific arm articulation.
+ if(mood==='happy'||mood==='wave'){
+  const wave=arms[1];
+  wave.shoulder.rotation.z=-1.02+Math.sin(time*(mood==='wave'?6:4.5))*.12;
+  wave.shoulder.rotation.x=-.16;
+  wave.elbow.rotation.z=-.48+Math.sin(time*5)*.10;
+  wave.wrist.rotation.z=Math.sin(time*7)*.25;
+  wave.fingers.forEach((f,i)=>{f.finger.rotation.z=Math.sin(time*7+i)*.16;f.tip.rotation.z=.12;});
+ }else if(mood==='curious'){
+  arms[1].shoulder.rotation.z=-.48;arms[1].elbow.rotation.z=-.50;
+ }else if(crouching){
+  for(const arm of arms){arm.shoulder.rotation.z=arm.side*.24;arm.elbow.rotation.z=arm.side*.48;}
+ }else if(sitting){
+  for(const arm of arms){arm.shoulder.rotation.z=arm.side*.12;arm.elbow.rotation.z=arm.side*.28;}
+ }
+
+ browL.position.y=mood==='curious'?.27:.22;
+ browR.position.y=mood==='curious'?.17:.22;
+
+ // Knees fold independently; ankles counter-rotate to keep the feet near level.
+ for(let i=0;i<2;i++){
+  const leg=legs[i],phase=walkPhase+(i===0?0:Math.PI);
+  const stride=walking?Math.sin(phase):0;
+  leg.hip.rotation.x=walking?stride*.34:sitting?-.85:crouching?-.42:resting?-.18:0;
+  leg.knee.rotation.x=walking?Math.max(0,-stride)*.72:sitting?1.35:crouching?1.05:resting?.25:0;
+  leg.ankle.rotation.x=walking?-leg.hip.rotation.x-leg.knee.rotation.x*.55:sitting?-.35:crouching?-.55:0;
+ }
+
+ const blink=(Math.sin(time*1.8)>0.985)?.12:1;
+ eyeL.scale.y=.062*blink;eyeR.scale.y=.062*blink;
+ if(time-lastTalk>11&&!drag&&!resting){lastTalk=time;if(Math.random()<.48)bubble.textContent=['Осматриваю территорию 👀','Я тут, рядом 💙','Какой уютный экран!'][Math.floor(Math.random()*3)];}
+ renderer.render(scene,camera);
 }
-if(mood==='happy'){
- const wave=arms[1];wave.shoulder.rotation.z=-1.05+Math.sin(time*5)*.10;
- wave.shoulder.rotation.x=-.18;wave.elbow.rotation.z=-.42+Math.sin(time*5)*.08;
- wave.wrist.rotation.z=Math.sin(time*7)*.22;
-}else if(mood==='curious'){
- arms[1].shoulder.rotation.z=-.48;arms[1].elbow.rotation.z=-.50;
- browL.position.y=.27;browR.position.y=.17;
-}else{browL.position.y=.22;browR.position.y=.22;}
-for(let i=0;i<2;i++){
- const leg=legs[i],phase=walkPhase+(i===0?0:Math.PI);
- const stride=walking?Math.sin(phase):0;
- leg.hip.rotation.x=stride*.34;
- leg.knee.rotation.x=walking?Math.max(0,-stride)*.72:0;
- // Counter-rotate ankle so the sole remains close to level.
- leg.ankle.rotation.x=walking?-leg.hip.rotation.x-leg.knee.rotation.x*.55:0;
-}
-const blink=(Math.sin(time*1.8)>0.985)?.12:1;eyeL.scale.y=.062*blink;eyeR.scale.y=.062*blink;
-if(time-lastTalk>11&&!drag&&mood!=='sleep'){lastTalk=time;if(Math.random()<.48)bubble.textContent=['Осматриваю территорию 👀','Я тут, рядом 💙','Какой уютный экран!'][Math.floor(Math.random()*3)];}
-renderer.render(scene,camera)}
 document.querySelector('#error').style.display='none';requestAnimationFrame(animate);
 </script>
 </body></html>
