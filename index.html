@@ -21,7 +21,7 @@ header{display:flex;justify-content:space-between;align-items:center}h1{font-siz
 .hood{position:absolute;left:20px;top:15px;width:170px;height:190px;background:var(--hood);border:3px solid #39465f;border-radius:78px 78px 56px 56px;box-shadow:inset 0 8px 15px #ffffff12,0 22px 40px #0008}
 .face{position:absolute;left:42px;top:45px;width:126px;height:111px;border-radius:48% 48% 42% 42%;background:linear-gradient(145deg,#17263b,#050914 75%);border:2px solid #62728c;box-shadow:inset 0 0 22px #55dfff25}
 .eyes{position:absolute;left:23px;right:23px;top:42px;display:flex;justify-content:space-between;transition:transform .2s}
-.eye{width:24px;height:13px;border-radius:50%;background:var(--eye);box-shadow:0 0 12px var(--eye),0 0 25px var(--eye)}
+.eye{width:24px;height:13px;border-radius:50%;background:var(--eye);box-shadow:0 0 12px var(--eye),0 0 25px var(--eye);animation:blink 4.8s infinite}@keyframes blink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}
 .mouth{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:22px;height:8px;border-bottom:3px solid var(--eye);border-radius:0 0 20px 20px}
 .logo{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-size:24px;color:#c5d5ef;text-shadow:0 0 10px #6ceaff}
 .ear{position:absolute;top:88px;width:24px;height:44px;border-radius:14px;background:#222c40;border:3px solid #7e9ab9;box-shadow:0 0 13px #51dfff55}.ear.left{left:7px}.ear.right{right:7px}
@@ -60,8 +60,25 @@ header{display:flex;justify-content:space-between;align-items:center}h1{font-siz
 </div>
 <script>
 const robot=document.getElementById('robot'),bubble=document.getElementById('bubble'),status=document.getElementById('status');
-let x=0,y=0,drag=false,startX=0,startY=0,baseX=0,baseY=0;
+let x=0,y=0,drag=false,startX=0,startY=0,baseX=0,baseY=0,autoTimer=null,autoDirection=1;
 function mood(m){robot.className='robot';if(m==='walk')robot.classList.add('walk');if(m==='sleep')robot.classList.add('sleep');if(m==='happy')robot.classList.add('happy');const messages={happy:'Ура! Мне весело! ✨',sleep:'Пять минуточек… 💤',curious:'О, что это у нас? 👀',walk:'Разомнём ножки!'};bubble.textContent=messages[m]||'Я здесь!';status.textContent=messages[m]||'Я здесь!'}
+
+// Gentle autonomous movement while the companion is idle.
+function wander(){
+  if(drag || robot.classList.contains('sleep')) return;
+  const limit=Math.min(75,Math.max(25,(document.getElementById('stage').clientWidth-robot.offsetWidth)/2));
+  x += autoDirection*1.1;
+  if(x>limit || x< -limit){autoDirection*=-1;x=Math.max(-limit,Math.min(limit,x));}
+  robot.style.setProperty('--dx',x+'px');
+  robot.classList.add('walk');
+  if(Math.random()<0.012){
+    robot.classList.remove('walk');
+    bubble.textContent=['Осматриваю территорию 👀','Какой уютный экран!','Я тут, рядом 💙'][Math.floor(Math.random()*3)];
+  }
+}
+autoTimer=setInterval(wander,70);
+setInterval(()=>{if(!drag && !robot.classList.contains('sleep') && Math.random()<0.18){bubble.textContent=['Чем займёмся?','Проверяю, всё ли хорошо 💙','Можно немного поиграть?'][Math.floor(Math.random()*3)];}},9000);
+
 document.querySelectorAll('[data-mood]').forEach(b=>b.addEventListener('click',()=>mood(b.dataset.mood)));
 document.getElementById('hoodColor').addEventListener('change',e=>{document.documentElement.style.setProperty('--hood',e.target.value);save()});
 document.getElementById('eyeColor').addEventListener('change',e=>{document.documentElement.style.setProperty('--eye',e.target.value);save()});
@@ -71,7 +88,7 @@ function save(){const s={hood:document.getElementById('hoodColor').value,eye:doc
 try{const s=JSON.parse(localStorage.getItem('companion-settings')||'null');if(s){document.getElementById('hoodColor').value=s.hood;document.getElementById('eyeColor').value=s.eye;document.getElementById('accessory').value=s.accessory;document.getElementById('message').value=s.message;document.documentElement.style.setProperty('--hood',s.hood);document.documentElement.style.setProperty('--eye',s.eye);document.querySelectorAll('.ear').forEach(el=>el.style.display=s.accessory==='headphones'?'block':'none');document.querySelector('.logo').textContent=s.accessory==='cap'?'⌃':s.accessory==='glasses'?'◉':'✳';bubble.textContent=s.message}}catch(e){}
 robot.addEventListener('pointerdown',e=>{drag=true;startX=e.clientX;startY=e.clientY;baseX=x;baseY=y;robot.setPointerCapture(e.pointerId);robot.style.cursor='grabbing'});
 robot.addEventListener('pointermove',e=>{if(!drag)return;x=Math.max(-120,Math.min(120,baseX+e.clientX-startX));y=Math.max(-100,Math.min(100,baseY+e.clientY-startY));robot.style.setProperty('--dx',x+'px');robot.style.setProperty('--dy',y+'px')});
-robot.addEventListener('pointerup',()=>{drag=false;robot.style.cursor='grab';mood('happy')});
-robot.addEventListener('click',()=>{bubble.textContent='Хи-хи! Щекотно! 😄';status.textContent='Ты меня погладил!'});
+robot.addEventListener('pointerup',()=>{drag=false;robot.style.cursor='grab';mood('happy');setTimeout(()=>{if(!drag)robot.classList.remove('happy')},1200)});
+robot.addEventListener('click',()=>{if(robot.classList.contains('sleep')){mood('happy');bubble.textContent='Ой, проснулся! Привет! 💙'}else{bubble.textContent='Хи-хи! Щекотно! 😄';status.textContent='Ты меня погладил!'}});
 </script>
 </body></html>
