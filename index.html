@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My Companion">
+<title>My Companion</title>
+<style>
+:root{--bg:#090d18;--panel:#111a2b;--cyan:#62eaff;--hood:#171923;--eye:#62eaff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#172642 0,#0b1221 43%,var(--bg) 78%);color:#eef5ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden}
+.app{min-height:100svh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 16px);max-width:620px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center}h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.2px}.sub{color:#91a5c4;font-size:12px;margin-top:4px}.pill{border:1px solid #273b59;border-radius:30px;padding:8px 12px;color:#a8eefa;font-size:12px}
+.stage{position:relative;flex:1;min-height:390px;display:grid;place-items:center;touch-action:pan-y}
+.glow{position:absolute;width:270px;height:270px;border-radius:50%;background:#2c9cc5;filter:blur(75px);opacity:.16}
+.robot{position:relative;width:210px;height:265px;cursor:grab;user-select:none;touch-action:none;transform:translate(var(--dx,0),var(--dy,0));transition:filter .25s}
+.robot.walk{animation:bob .55s infinite alternate}.robot.sleep .eyes{transform:scaleY(.12)}.robot.happy{animation:happy .5s ease-in-out 2}
+@keyframes bob{to{translate:0 -9px;rotate:2deg}}@keyframes happy{50%{translate:0 -18px;rotate:-5deg}}
+.hood{position:absolute;left:20px;top:15px;width:170px;height:190px;background:var(--hood);border:3px solid #39465f;border-radius:78px 78px 56px 56px;box-shadow:inset 0 8px 15px #ffffff12,0 22px 40px #0008}
+.face{position:absolute;left:42px;top:45px;width:126px;height:111px;border-radius:48% 48% 42% 42%;background:linear-gradient(145deg,#17263b,#050914 75%);border:2px solid #62728c;box-shadow:inset 0 0 22px #55dfff25}
+.eyes{position:absolute;left:23px;right:23px;top:42px;display:flex;justify-content:space-between;transition:transform .2s}
+.eye{width:24px;height:13px;border-radius:50%;background:var(--eye);box-shadow:0 0 12px var(--eye),0 0 25px var(--eye)}
+.mouth{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:22px;height:8px;border-bottom:3px solid var(--eye);border-radius:0 0 20px 20px}
+.logo{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-size:24px;color:#c5d5ef;text-shadow:0 0 10px #6ceaff}
+.ear{position:absolute;top:88px;width:24px;height:44px;border-radius:14px;background:#222c40;border:3px solid #7e9ab9;box-shadow:0 0 13px #51dfff55}.ear.left{left:7px}.ear.right{right:7px}
+.body{position:absolute;left:49px;top:170px;width:112px;height:78px;border-radius:30px 30px 23px 23px;background:var(--hood);border:2px solid #3c4960;box-shadow:0 12px 22px #0007}
+.arm{position:absolute;top:185px;width:28px;height:65px;background:#20283a;border:2px solid #64738a;border-radius:20px}.arm.left{left:27px;rotate:18deg}.arm.right{right:27px;rotate:-18deg}
+.foot{position:absolute;top:235px;width:53px;height:27px;background:#d3dced;border:3px solid #66748c;border-radius:18px 18px 12px 12px}.foot.left{left:48px}.foot.right{right:48px}
+.bubble{position:absolute;top:12%;right:3%;background:#16253b;border:1px solid #36506e;border-radius:16px;padding:10px 13px;color:#d9faff;font-size:13px;max-width:150px;box-shadow:0 8px 25px #0005}
+.status{text-align:center;color:#a8b8d2;font-size:14px;margin-top:-8px}.controls{background:#101a2a;border:1px solid #263a57;border-radius:22px;padding:16px;box-shadow:0 15px 40px #0004}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.btn{border:1px solid #344b68;background:#17263b;color:#e8f7ff;padding:10px 13px;border-radius:13px;font-size:13px}.btn:active{transform:scale(.97)}.btn.primary{background:#123c53;border-color:#2a91b5;color:#aef4ff}
+.custom{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;color:#91a5c4;font-size:12px;margin-bottom:7px}.field select{width:100%;background:#0b1423;color:#edf8ff;border:1px solid #30445f;border-radius:11px;padding:10px;font-size:14px}
+.hint{text-align:center;color:#7185a4;font-size:11px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><h1>My Companion</h1><div class="sub">Твой маленький цифровой компаньон</div></div><div class="pill">● онлайн локально</div></header>
+<main class="stage" id="stage">
+<div class="glow"></div><div class="bubble" id="bubble">Привет, родной! 💙</div>
+<div class="robot" id="robot" aria-label="Робот-компаньон">
+<div class="ear left"></div><div class="ear right"></div><div class="hood"></div>
+<div class="face"><div class="eyes"><i class="eye"></i><i class="eye"></i></div><div class="mouth"></div></div>
+<div class="logo">✳</div><div class="arm left"></div><div class="arm right"></div><div class="body"></div><div class="foot left"></div><div class="foot right"></div>
+</div></main>
+<div class="status" id="status">Коснись меня или перетащи по экрану</div>
+<section class="controls">
+<div class="actions">
+<button class="btn primary" data-mood="happy">😊 Радость</button><button class="btn" data-mood="sleep">💤 Сон</button><button class="btn" data-mood="curious">❔ Интерес</button><button class="btn" data-mood="walk">🏃 Прогулка</button>
+</div>
+<div class="custom">
+<div class="field"><label for="hoodColor">Цвет худи</label><select id="hoodColor"><option value="#171923">Чёрный</option><option value="#e7eaf0">Белый</option><option value="#7d2637">Бордовый</option><option value="#173d68">Синий</option><option value="#35543f">Зелёный</option></select></div>
+<div class="field"><label for="eyeColor">Цвет глаз</label><select id="eyeColor"><option value="#62eaff">Голубой</option><option value="#a78bfa">Фиолетовый</option><option value="#7dffb0">Зелёный</option><option value="#ffcf70">Золотой</option><option value="#ff7b9b">Розовый</option></select></div>
+<div class="field"><label for="accessory">Аксессуар</label><select id="accessory"><option value="headphones">Наушники</option><option value="cap">Кепка</option><option value="glasses">Очки</option><option value="none">Без аксессуара</option></select></div>
+<div class="field"><label for="message">Приветствие</label><select id="message"><option>Привет, родной! 💙</option><option>Чем займёмся сегодня?</option><option>Я рядом, не скучай!</option><option>Пора придумать что-нибудь!</option></select></div>
+</div><div class="hint">Перетащи робота пальцем. Настройки сохраняются на этом устройстве.</div>
+</section>
+</div>
+<script>
+const robot=document.getElementById('robot'),bubble=document.getElementById('bubble'),status=document.getElementById('status');
+let x=0,y=0,drag=false,startX=0,startY=0,baseX=0,baseY=0;
+function mood(m){robot.className='robot';if(m==='walk')robot.classList.add('walk');if(m==='sleep')robot.classList.add('sleep');if(m==='happy')robot.classList.add('happy');const messages={happy:'Ура! Мне весело! ✨',sleep:'Пять минуточек… 💤',curious:'О, что это у нас? 👀',walk:'Разомнём ножки!'};bubble.textContent=messages[m]||'Я здесь!';status.textContent=messages[m]||'Я здесь!'}
+document.querySelectorAll('[data-mood]').forEach(b=>b.addEventListener('click',()=>mood(b.dataset.mood)));
+document.getElementById('hoodColor').addEventListener('change',e=>{document.documentElement.style.setProperty('--hood',e.target.value);save()});
+document.getElementById('eyeColor').addEventListener('change',e=>{document.documentElement.style.setProperty('--eye',e.target.value);save()});
+document.getElementById('accessory').addEventListener('change',e=>{document.querySelectorAll('.ear').forEach(el=>el.style.display=e.target.value==='headphones'?'block':'none');document.querySelector('.logo').textContent=e.target.value==='cap'?'⌃':e.target.value==='glasses'?'◉':'✳';save()});
+document.getElementById('message').addEventListener('change',e=>{bubble.textContent=e.target.value;save()});
+function save(){const s={hood:document.getElementById('hoodColor').value,eye:document.getElementById('eyeColor').value,accessory:document.getElementById('accessory').value,message:document.getElementById('message').value};try{localStorage.setItem('companion-settings',JSON.stringify(s))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem('companion-settings')||'null');if(s){document.getElementById('hoodColor').value=s.hood;document.getElementById('eyeColor').value=s.eye;document.getElementById('accessory').value=s.accessory;document.getElementById('message').value=s.message;document.documentElement.style.setProperty('--hood',s.hood);document.documentElement.style.setProperty('--eye',s.eye);document.querySelectorAll('.ear').forEach(el=>el.style.display=s.accessory==='headphones'?'block':'none');document.querySelector('.logo').textContent=s.accessory==='cap'?'⌃':s.accessory==='glasses'?'◉':'✳';bubble.textContent=s.message}}catch(e){}
+robot.addEventListener('pointerdown',e=>{drag=true;startX=e.clientX;startY=e.clientY;baseX=x;baseY=y;robot.setPointerCapture(e.pointerId);robot.style.cursor='grabbing'});
+robot.addEventListener('pointermove',e=>{if(!drag)return;x=Math.max(-120,Math.min(120,baseX+e.clientX-startX));y=Math.max(-100,Math.min(100,baseY+e.clientY-startY));robot.style.setProperty('--dx',x+'px');robot.style.setProperty('--dy',y+'px')});
+robot.addEventListener('pointerup',()=>{drag=false;robot.style.cursor='grab';mood('happy')});
+robot.addEventListener('click',()=>{bubble.textContent='Хи-хи! Щекотно! 😄';status.textContent='Ты меня погладил!'});
+</script>
+</body></html>
